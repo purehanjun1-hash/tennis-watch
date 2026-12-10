@@ -188,11 +188,11 @@ def main():
     tm = s.get("time", "20:00~22:00")
     today = dt.datetime.now(KST).date()
     # 감시 목록: "watches": [{"date": .., "sites": [..]}] (날짜마다 사이트를 다르게)
-    # 예전 형식 "dates"/"date" + "sites"도 그대로 쓸 수 있다. 지난 날짜는 건너뛴다.
+    # 예전 형식 "dates"/"date" + "sites"도 그대로 쓸 수 있다. 지난 날짜와 당일은 건너뛴다 (당일 예약은 안 봄).
     watches = s.get("watches") or [{"date": d, "sites": s.get("sites", [])}
                                     for d in (s.get("dates") or ([s["date"]] if s.get("date") else []))]
     all_dates = [w["date"] for w in watches]
-    watches = [w for w in watches if dt.date.fromisoformat(w["date"]) >= today]
+    watches = [w for w in watches if dt.date.fromisoformat(w["date"]) > today]
     dates = [w["date"] for w in watches]
 
     if os.environ.get("TEST_ALERT") == "true":
